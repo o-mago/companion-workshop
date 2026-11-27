@@ -27,7 +27,7 @@ Antes de entrar nos conceitos e ferramentas, vale deixar claro o que vamos const
 <p class="font-bold mb-2">Stack</p>
 <ul class="text-sm text-slate-700 list-disc ml-4">
   <li>Go (net/http)</li>
-  <li>Google ADK</li>
+  <li>Google ADK v2</li>
   <li>Gemini 3.5 Flash-Lite</li>
   <li>Templates HTML</li>
   <li>OpenTelemetry + Cloud Trace</li>
@@ -124,7 +124,7 @@ Tempo estimado por step: 5–8 minutos. Se ficar atrás, os steps 4 e 5 podem se
 companion-workshop/
 ├── main.go              # HTTP server, rotas, runner ADK
 ├── character.go         # Definição do agente (você vai criar!)
-├── go.mod               # google.golang.org/adk
+├── go.mod               # google.golang.org/adk/v2
 ├── templates/
 │   └── index.html       # UI do chat
 ├── static/

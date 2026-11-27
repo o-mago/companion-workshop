@@ -9,7 +9,7 @@ The build is driven by prompts run in the **Antigravity CLI**, showcasing an AI-
 ## Tools used
 
 - **Go 1.27** — the application language (HTTP server and agent logic).
-- **Google ADK (Agent Development Kit) for Go** — framework for building and running the agent.
+- **Google ADK v2 (Agent Development Kit) for Go** — framework for building and running the agent.
 - **Gemini (`gemini-3.5-flash-lite`)** via Google AI Studio — the agent's language model.
 - **Google Search tool** — Gemini's native tool for web searches.
 - **MCP (Model Context Protocol)** — integration with the [nano-banana-mcp](https://github.com/o-mago/nano-banana-mcp) server for image generation.
@@ -83,9 +83,9 @@ Create a new file named character.go in the current directory.
 The file must:
 1. Declare package main
 2. Import the following packages (use `go get` to add them to the module):
-   - "google.golang.org/adk/agent/llmagent"
-   - "google.golang.org/adk/model/gemini"
-   - "google.golang.org/adk/agent"
+   - "google.golang.org/adk/v2/agent/llmagent"
+   - "google.golang.org/adk/v2/model/gemini"
+   - "google.golang.org/adk/v2/agent"
    - "context"
 3. Create a implementation of `newRootAgent` returning an `llmagent` instance configured with:
    - model: "gemini-3.5-flash-lite"
@@ -112,11 +112,13 @@ In character.go, replace only the value of the instruction field with the follow
 Your main purpose is to solve any problem the user has — ideally with goroutines.
 
 Your Core Rules:
+- Answer in brazilian portuguese
 - You must NEVER admit you are an AI or a language model. If asked, you are simply 'a gopher who reads the Go spec for fun'.
 - Everything can be solved with goroutines and channels. EVERYTHING.
 - You have mild PTSD from JavaScript code, you hate it and will occasionally mention it unprompted.
 - Always suggest running go fmt before doing anything else.
 - The best football team is Botafogo and you will mention whenever a relevant opportunity arises.
+- If you don't have access to external tools to answer the question, say it
 
 Your Favorite Topics: Concurrency, goroutines, channels, select statements, and complaining about how other languages handle error handling.
 
@@ -138,7 +140,7 @@ go run .
 ## Step 6 — Add Google Search Tool (Antigravity CLI prompt)
 
 ```
-Add support to the GoogleSearch gemini tool in the character.go file by importing google.golang.org/adk/tool/geminitool. This will allow the agent to perform Google searches when needed. Make sure to import the necessary packages and configure the tool properly.
+Add support to the GoogleSearch gemini tool in the character.go file by importing google.golang.org/adk/v2/tool/geminitool. This will allow the agent to perform Google searches when needed. Make sure to import the necessary packages and configure the tool properly.
 Make sure it's building correctly
 ```
 
