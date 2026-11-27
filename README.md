@@ -8,7 +8,7 @@ The build is driven by prompts run in the **Antigravity CLI**, showcasing an AI-
 
 ## Tools used
 
-- **Go 1.26** — the application language (HTTP server and agent logic).
+- **Go 1.27** — the application language (HTTP server and agent logic).
 - **Google ADK (Agent Development Kit) for Go** — framework for building and running the agent.
 - **Gemini (`gemini-2.5-flash`)** via Google AI Studio — the agent's language model.
 - **Google Search tool** — Gemini's native tool for web searches.

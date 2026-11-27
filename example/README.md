@@ -9,7 +9,7 @@ web em Go.
 
 ## Pré-requisitos
 
-- Go 1.26+
+- Go 1.27+
 - Uma `GOOGLE_API_KEY` do [Google AI Studio](https://aistudio.google.com/app/api-keys)
 
 ## Como rodar

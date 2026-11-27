@@ -12,7 +12,7 @@
   <p class="text-2xl font-bold mb-2" style="color:#0f172a">Alexandre Cabral</p>
   <ul class="text-base text-slate-700 space-y-2">
     <li>📍 Juiz de Fora - MG</li>
-    <li>💼 Senior Software Engineer @ Stone</li>
+    <li>💼 Senior Software Engineer @ Alpaca</li>
     <li>🐹 Golang Google Developer Expert</li>
     <li>🔥 Botafogo</li>
     <li>🌐 Organizador do Tech Hub JF</li>

@@ -3,21 +3,25 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
 	"strings"
 
-	cloudtrace "github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/trace"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	semconv "go.opentelemetry.io/otel/semconv/v1.26.0"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"google.golang.org/adk/agent"
 	"google.golang.org/adk/runner"
 	"google.golang.org/adk/session"
 	"google.golang.org/genai"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/oauth"
 )
 
 var (
@@ -31,17 +35,32 @@ const (
 	sessionID = "default_session"
 )
 
-func initTracer() (func(), error) {
+func initTracer(ctx context.Context) (func(), error) {
 	projectID := os.Getenv("PROJECT_ID")
+	if projectID == "" {
+		return nil, errors.New("PROJECT_ID is not set")
+	}
 
-	exporter, err := cloudtrace.New(cloudtrace.WithProjectID(projectID))
+	creds, err := oauth.NewApplicationDefault(ctx, "https://www.googleapis.com/auth/cloud-platform")
 	if err != nil {
 		return nil, err
 	}
 
-	res, err := resource.New(context.Background(),
+	exporter, err := otlptracegrpc.New(ctx,
+		otlptracegrpc.WithEndpoint("telemetry.googleapis.com:443"),
+		otlptracegrpc.WithDialOption(grpc.WithPerRPCCredentials(creds)),
+		otlptracegrpc.WithHeaders(map[string]string{
+			"x-goog-user-project": projectID,
+		}),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	res, err := resource.New(ctx,
 		resource.WithAttributes(
 			semconv.ServiceNameKey.String(appName),
+			attribute.String("gcp.project_id", projectID),
 		),
 	)
 	if err != nil {
@@ -111,7 +130,7 @@ func handleChat(w http.ResponseWriter, r *http.Request) {
 func main() {
 	ctx := context.Background()
 
-	shutdown, err := initTracer()
+	shutdown, err := initTracer(ctx)
 	if err != nil {
 		log.Printf("tracing disabled (no Cloud Trace credentials / PROJECT_ID): %v", err)
 		shutdown = func() {}
