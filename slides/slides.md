@@ -24,7 +24,7 @@ fonts:
 <!--
 Boas-vindas. Apresente-se rapidamente — nome, de onde vem, por que Go e IA.
 
-Contexto do workshop: vamos construir um agente de IA do zero, rodando no Cloud Shell, sem precisar instalar nada localmente. Ao final teremos um chat com personalidade, busca no Google em tempo real e geração de imagens via MCP.
+Contexto do workshop: vamos construir um agente de IA do zero, rodando no Cloud Shell, sem precisar instalar nada localmente. Ao final teremos um chat com personalidade, busca no Google em tempo real, geração de imagens via MCP e tracing no GCP Cloud Trace.
 
 Pergunte rapidamente quem já usou Go em produção e quem já experimentou alguma API de LLM — ajuda a calibrar o ritmo.
 

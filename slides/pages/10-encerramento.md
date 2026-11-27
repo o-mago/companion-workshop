@@ -18,7 +18,7 @@ Cloud Shell · Go · Gemini · ADK
 </div>
 
 <!--
-Última slide antes do live code. Mantenha a energia alta.
+Último slide antes do live code. Mantenha a energia alta.
 
 Checklist rápido antes de começar:
 - Todos com o Cloud Shell aberto?

@@ -21,6 +21,7 @@ Antes de entrar na teoria, vale alinhar o ambiente. Estas ferramentas são o que
 <ul class="text-sm text-slate-700 list-disc ml-4 space-y-1">
   <li><strong>Cloud Shell</strong> — ambiente de desenvolvimento no browser</li>
   <li><strong>APIs</strong> — habilitação de serviços Google</li>
+  <li><strong>Cloud Trace</strong> — observabilidade e tracing do agente</li>
 </ul>
 
 </div>
@@ -111,7 +112,7 @@ Lembrete: o Cloud Shell hiberna após inatividade e o processo Go morre. Se algu
   <li>Geração de API Keys</li>
   <li>Visualização de uso e limites</li>
   <li>Exportar código pronto (Go, Python, JS)</li>
-  <li>Fine-tuning de modelos</li>
+  <li>Grounding (Google Search, Maps, URL)</li>
 </ul>
 
 </div>
@@ -124,11 +125,11 @@ Lembrete: o Cloud Shell hiberna após inatividade e o processo Go morre. Se algu
 </div>
 
 <div class="hl hl-green text-sm">
-<strong>Free tier generoso</strong> — Gemini 2.5 Flash disponível gratuitamente com limites de RPM e TPD suficientes para desenvolvimento e workshops.
+<strong>Free tier generoso</strong> — Gemini 3.5 Flash-Lite disponível gratuitamente com limites de RPM e TPD suficientes para desenvolvimento e workshops.
 </div>
 
 <div class="hl hl-slate text-sm">
-<strong>aistudio.google.com</strong> — acesso direto, sem precisar de projeto GCP ou billing habilitado para começar.
+<strong>aistudio.google.com</strong> — acesso direto para prototipagem sem billing; no workshop vinculamos billing (com créditos GCP) para geração de imagens e Cloud Trace.
 </div>
 
 </div>
@@ -139,7 +140,7 @@ Lembrete: o Cloud Shell hiberna após inatividade e o processo Go morre. Se algu
 <!--
 AI Studio é onde os participantes criaram a API Key no Step 1. Vale abrir ao vivo e mostrar o playground — permite testar prompts antes de escrever código, o que é uma boa prática de desenvolvimento.
 
-Destaque a diferença fundamental com o Gemini Enterprise Agent Platform: AI Studio usa API Key simples, o Gemini Enterprise Agent Platform usa credenciais de projeto GCP com billing. Para o workshop usamos AI Studio justamente para eliminar essa fricção.
+Destaque a diferença fundamental com o Gemini Enterprise Agent Platform: AI Studio usa API Key simples, o Gemini Enterprise Agent Platform usa credenciais de projeto GCP com billing. Para texto/prototipagem o free tier dispensa billing, mas no workshop vinculamos a conta de billing (com créditos GCP) para geração de imagens e limites maiores.
 -->
 
 ---
@@ -183,7 +184,7 @@ Destaque a diferença fundamental com o Gemini Enterprise Agent Platform: AI Stu
 <!--
 O Gemini Enterprise Agent Platform é o destino natural depois do workshop — quando o projeto sair do laptop e virar produção, a migração é basicamente trocar a autenticação.
 
-O ADK em Go suporta os dois backends: basta remover GOOGLE_GENAI_USE_VERTEXAI ou setar para TRUE. A API de código não muda.
+O ADK em Go suporta os dois backends: basta setar `GOOGLE_GENAI_USE_VERTEXAI=TRUE` junto com `GOOGLE_CLOUD_PROJECT` e `GOOGLE_CLOUD_LOCATION` (ou removê-las para voltar ao AI Studio). A API de código não muda.
 
 Agent Platform (antes Vertex AI Agents) é a oferta managed — você sobe um agente sem escrever servidor HTTP. Vale mencionar para quem não quer gerenciar infraestrutura.
 -->

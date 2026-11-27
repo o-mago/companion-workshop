@@ -44,22 +44,23 @@ layout: center
 <div class="grid grid-cols-2 gap-10 mt-8 text-left text-base">
 <div class="hl hl-slate">
 
-**Teoria**
+**Contexto & Fundamentos**
 
-1. O que é um Agente de IA?
-2. Prompt Engineering
-3. MCP — Model Context Protocol
-4. ADK — Agent Development Kit
-5. <del>Gemini CLI</del> Antigravity CLI
-6. Go no ecossistema de IA
+1. Overview do projeto
+2. Ferramentas do workshop
+3. O que é um Agente de IA?
+4. Prompt Engineering
 
 </div>
 <div class="hl hl-blue">
 
-**Prática**
+**Ecossistema & Prática**
 
-7. Overview do projeto
-8. Live code no Cloud Shell
+5. MCP — Model Context Protocol
+6. ADK — Agent Development Kit
+7. <del>Gemini CLI</del> Antigravity CLI
+8. Go no ecossistema de IA
+9. Live code no Cloud Shell
 
 </div>
 </div>

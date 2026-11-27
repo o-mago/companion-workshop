@@ -21,7 +21,7 @@ Uma dúvida comum: "por que Go para IA se todo mundo usa Python?" Vamos endereç
 
 | Pacote | Descrição |
 |--------|-----------|
-| `google.golang.org/adk` | Agent Development Kit |
+| `google.golang.org/adk` | Agent Development Kit (`v1` / `v2`) |
 | `google.golang.org/genai` | Gemini / Gemini Enterprise |
 | `github.com/modelcontextprotocol/go-sdk` | MCP server/client |
 
@@ -30,17 +30,17 @@ Uma dúvida comum: "por que Go para IA se todo mundo usa Python?" Vamos endereç
 </div>
 <div>
 
-<div class="card card-orange text-sm">
+<div class="card card-green text-sm">
 
-**Ponto de atenção**
+**ADK em Go (GA — v1 e v2)**
 
-O ADK em Go já está **estável**. A versão Python é mais madura, mas o Go já tem:
+A versão Python ainda tem mais exemplos, mas o Go já entrega em produção:
 
-- `LLMAgent`, `Runner`, `Session`
-- Built-in tools (GoogleSearch)
-- Custom function tools
+- `LLMAgent`, `Runner`, `Session` e Workflow Runtime (`v2`)
+- Built-in tools (GoogleSearch) e custom function tools
 - Streaming de eventos via `range`
-- Multi-agent
+- Multi-agent, protocolo A2A e MCP
+- Telemetria nativa com OpenTelemetry
 
 </div>
 
@@ -54,7 +54,7 @@ O ADK em Go já está **estável**. A versão Python é mais madura, mas o Go j�
 </div>
 
 <!--
-Seja honesto sobre o estado do ADK em Go: é estável. Isso significa que a API é confiável, a documentação está disponível e os recursos essenciais para construir um agente funcional já estão lá.
+Seja honesto sobre o estado do ADK em Go: já está estável (GA), inclusive com o ADK Go 2.0 (`google.golang.org/adk/v2`, lançado em jun/2026) trazendo workflows em grafo e HITL. A API é confiável, a documentação está em adk.dev e os recursos essenciais para produção já estão lá.
 
 A escolha de Go faz sentido quando o agente precisa ser um serviço de produção: startup rápido, memória baixa, binário único sem dependências, tipagem forte que pega bugs em compile time.
 

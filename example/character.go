@@ -11,7 +11,7 @@ import (
 )
 
 func newRootAgent(ctx context.Context) (agent.Agent, error) {
-	m, err := gemini.NewModel(ctx, "gemini-2.5-flash", nil)
+	m, err := gemini.NewModel(ctx, "gemini-3.5-flash-lite", nil)
 	if err != nil {
 		return nil, err
 	}

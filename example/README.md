@@ -1,7 +1,7 @@
 # Companion — versão finalizada (backup)
 
 Projeto do workshop **já completo**, após todos os passos do live code: o agente
-`Gophi` (`character.go`) com Gemini 2.5 Flash + Google Search, servido por um chat
+`Gophi` (`character.go`) com Gemini 3.5 Flash-Lite + Google Search, servido por um chat
 web em Go.
 
 > Este é o estado final. No workshop, os participantes partem do esqueleto na raiz

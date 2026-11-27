@@ -23,7 +23,7 @@ MCP é um dos tópicos mais quentes do momento em IA. Vale dedicar um minuto par
 
 <div class="mb-4">
 <p class="font-bold mb-1">Solução</p>
-<p class="text-sm text-slate-600">MCP é um protocolo aberto (criado pela Anthropic) que padroniza como agentes se conectam a ferramentas e fontes de dados.</p>
+<p class="text-sm text-slate-600">MCP é um protocolo aberto (criado pela Anthropic e hoje sob governança da Linux Foundation / AAIF) que padroniza como agentes se conectam a ferramentas e fontes de dados.</p>
 </div>
 
 <blockquote>"USB-C para agentes de IA"</blockquote>
@@ -61,7 +61,7 @@ No nosso caso: o nano-banana é um MCP server em Go que expõe ferramentas de ge
 <p class="font-bold mb-2">Transport</p>
 <ul class="text-sm text-slate-700 list-disc ml-4 mb-4">
   <li><code>stdio</code> — processo local, via stdin/stdout</li>
-  <li><code>HTTP + SSE</code> — servidor remoto, stream de eventos</li>
+  <li><code>Streamable HTTP</code> — servidor remoto em endpoint único <em>(substituiu o legado HTTP + SSE)</em></li>
 </ul>
 
 <p class="font-bold mb-2">Primitivas</p>
@@ -81,7 +81,7 @@ No nosso caso: o nano-banana é um MCP server em Go que expõe ferramentas de ge
 {
   "mcpServers": {
     "nano-banana": {
-      "serverUrl": "http://localhost:8080/"
+      "url": "http://localhost:8090/"
     }
   }
 }
@@ -90,20 +90,20 @@ No nosso caso: o nano-banana é um MCP server em Go que expõe ferramentas de ge
 **Implementação em Go**
 
 ```go
-// Servidor MCP mínimo com HTTP SSE
-http.HandleFunc("/", mcpHandler)
-http.ListenAndServe(":8080", nil)
+// Servidor MCP mínimo com Streamable HTTP
+http.Handle("/", mcpHandler)
+http.ListenAndServe(":8090", nil)
 ```
 
 </div>
 </div>
 
 <!--
-Foque no transporte HTTP + SSE — é o que usamos no workshop. SSE (Server-Sent Events) permite que o servidor envie eventos pro cliente sem precisar de WebSocket.
+Foque no transporte Streamable HTTP — é o padrão atual da spec MCP (o legado HTTP + SSE foi depreciado em jul/2026 e não é suportado diretamente no Antigravity). Ele unifica a comunicação num único endpoint HTTP, com streaming opcional quando o servidor precisa enviar eventos.
 
 Das três primitivas, tools é a que vamos usar. Resources e prompts existem mas ficam fora do escopo de hoje.
 
 A configuração do Antigravity CLI é um JSON dedicado (`mcp_config.json`, não mais inline no settings.json) com a URL do servidor — é tudo que o host precisa para descobrir e usar as ferramentas automaticamente.
 
-Atenção ao campo: no Antigravity CLI o campo de servidor remoto chama-se `serverUrl`. Se errar o nome, o server falha em silêncio, sem mensagem de erro.
+Nota sobre o campo: o schema atual do Antigravity usa `url` (e ainda aceita `serverUrl` como alias legado).
 -->

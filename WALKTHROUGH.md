@@ -113,7 +113,7 @@ func newRootAgent(_ context.Context) (agent.Agent, error) {
 }
 ```
 
-Placeholder que existe para o código compilar antes do `character.go` ser criado. No Step 1 do live code, o Gemini CLI vai substituir esta função pela implementação real importada do `character.go`.
+Placeholder que existe para o código compilar antes do `character.go` ser criado. No Step 4 do live code, o Antigravity CLI vai substituir esta função pela implementação real no `character.go`.
 
 ---
 
@@ -148,23 +148,23 @@ Três rotas: página inicial, endpoint de chat e arquivos estáticos (imagens, C
 
 ## `character.go` — Definição do Agente
 
-Este arquivo **não existe no repositório** — é criado durante o live code no Step 1 usando o Gemini CLI.
+Este arquivo **não existe no repositório** — é criado durante o live code no Step 4 usando o Antigravity CLI.
 
 ```go
 package main
 ```
 
-Mesmo pacote que `main.go`, o que permite que a variável `rootAgent` seja acessada diretamente.
+Mesmo pacote que `main.go`, o que permite que a função `newRootAgent` seja chamada diretamente.
 
 ---
 
 ### Criação do modelo
 
 ```go
-m, err := gemini.NewModel(ctx, "gemini-2.5-flash", nil)
+m, err := gemini.NewModel(ctx, "gemini-3.5-flash-lite", nil)
 ```
 
-Instancia o modelo Gemini 2.5 Flash via ADK. O terceiro parâmetro (nil) aceita configurações extras como temperatura e top-p — deixamos como padrão.
+Instancia o modelo Gemini 3.5 Flash-Lite via ADK. O terceiro parâmetro (nil) aceita configurações extras como temperatura e top-p — deixamos como padrão.
 
 ---
 
@@ -186,10 +186,10 @@ return llmagent.New(llmagent.Config{
 
 ---
 
-### O system prompt do waku
+### O system prompt do Gophi
 
 ```
-You are waku, a witty, super sweet, and super intelligent cat.
+You are Gophi, a hyperactive, opinionated, and incredibly fast Go gopher.
 ```
 
 Cada linha tem uma função específica:
@@ -379,7 +379,7 @@ export GOOGLE_API_KEY="$user_api_key"
 export PROJECT_ID=$(gcloud config get project)
 ```
 
-`GOOGLE_API_KEY` é lida pelo ADK, pelo nano-banana e pelo Gemini CLI — é a variável mais importante do setup. `PROJECT_ID` é útil para comandos `gcloud` durante o workshop.
+`GOOGLE_API_KEY` é lida pelo ADK e pelo nano-banana — é a variável mais importante do setup. `PROJECT_ID` é útil para comandos `gcloud` e para exportar traces ao Cloud Trace durante o workshop.
 
 ---
 
@@ -395,14 +395,14 @@ Esta linha é adicionada manualmente pelo participante no Step 2. Garante que qu
 
 ## `nano-banana-mcp/main.go` — Servidor MCP de Geração de Imagens
 
-Servidor MCP independente que expõe ferramentas de geração de imagem via protocolo HTTP + SSE. Roda como processo separado da aplicação principal.
+Servidor MCP independente que expõe ferramentas de geração de imagem via Streamable HTTP. Roda como processo separado da aplicação principal.
 
 ---
 
 ### Constante do modelo
 
 ```go
-const imageModel = "gemini-2.5-flash-image"
+const imageModel = "gemini-3.1-flash-lite-image"
 ```
 
 Modelo específico para geração de imagens via AI Studio. Diferente dos modelos de texto, ele retorna dados binários (PNG) dentro da resposta.
@@ -484,11 +484,11 @@ func textResult(data any) (*mcp.CallToolResultFor[any], error) {
 }
 ```
 
-O protocolo MCP retorna resultados como texto ou conteúdo estruturado. As ferramentas de imagem retornam os **caminhos** dos arquivos salvos (não os bytes da imagem) — o Gemini CLI recebe esses caminhos e pode então mover ou referenciar os arquivos.
+O protocolo MCP retorna resultados como texto ou conteúdo estruturado. As ferramentas de imagem retornam os **caminhos** dos arquivos salvos (não os bytes da imagem) — o Antigravity CLI recebe esses caminhos e pode então mover ou referenciar os arquivos.
 
 ---
 
-### `main` — Registro das ferramentas e servidor SSE
+### `main` — Registro das ferramentas e servidor Streamable HTTP
 
 ```go
 s := mcp.NewServer(&mcp.Implementation{Name: "nano_banana", Version: "1.0.0"}, nil)
@@ -502,9 +502,9 @@ mcp.AddTool(s, &mcp.Tool{
 A `Description` de cada tool é enviada ao LLM junto com a definição da função. É o texto que o Gemini lê para decidir quando e como chamar a tool — deve ser clara e específica.
 
 ```go
-handler := mcp.NewSSEHandler(func(r *http.Request) *mcp.Server { return s })
+handler := mcp.NewStreamableHTTPHandler(func(r *http.Request) *mcp.Server { return s }, nil)
 http.Handle("/", handler)
-http.ListenAndServe(":8080", nil)
+http.ListenAndServe(":8090", nil)
 ```
 
-SSE (Server-Sent Events) é o transporte: o cliente abre uma conexão HTTP persistente e o servidor envia eventos de texto conforme o processamento avança. É mais simples que WebSocket e suficiente para o padrão de comunicação do MCP.
+Streamable HTTP é o transporte remoto padrão do MCP (substituindo o legado HTTP + SSE): usa um único endpoint HTTP para requisições do cliente e streaming opcional de eventos do servidor. É simples, stateless-friendly e compatível nativamente com o Antigravity CLI.

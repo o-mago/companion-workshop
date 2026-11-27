@@ -10,7 +10,7 @@ The build is driven by prompts run in the **Antigravity CLI**, showcasing an AI-
 
 - **Go 1.27** — the application language (HTTP server and agent logic).
 - **Google ADK (Agent Development Kit) for Go** — framework for building and running the agent.
-- **Gemini (`gemini-2.5-flash`)** via Google AI Studio — the agent's language model.
+- **Gemini (`gemini-3.5-flash-lite`)** via Google AI Studio — the agent's language model.
 - **Google Search tool** — Gemini's native tool for web searches.
 - **MCP (Model Context Protocol)** — integration with the [nano-banana-mcp](https://github.com/o-mago/nano-banana-mcp) server for image generation.
 - **Antigravity CLI (`agy`)** — the AI assistant used to generate and edit the code during the workshop.
@@ -88,7 +88,7 @@ The file must:
    - "google.golang.org/adk/agent"
    - "context"
 3. Create a implementation of `newRootAgent` returning an `llmagent` instance configured with:
-   - model: "gemini-2.5-flash"
+   - model: "gemini-3.5-flash-lite"
    - name: "companion_agent"
    - instruction: "You are Gophi, a friendly Go gopher. Answer no more than 3 sentences."
 4. In main.go, remove the mocked newRootAgent implementation and replace it with the actual newRootAgent from character.go.
@@ -169,10 +169,10 @@ go run .
 Add the following to `~/.gemini/config/mcp_config.json`:
 
 ```json
-{"mcpServers":{"nano-banana":{"serverUrl":"http://localhost:8090/"}}}
+{"mcpServers":{"nano-banana":{"url":"http://localhost:8090/"}}}
 ```
 
-> **Note:** In the Antigravity CLI the remote server field is `serverUrl` (not `url`). If you get the name wrong, the server fails silently.
+> **Note:** In the Antigravity CLI the remote server field is `url` (the legacy key `serverUrl` is also accepted).
 
 ### Verify MCP is accessible via Antigravity CLI
 

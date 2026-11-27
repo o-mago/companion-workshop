@@ -28,8 +28,9 @@ Antes de entrar nos conceitos e ferramentas, vale deixar claro o que vamos const
 <ul class="text-sm text-slate-700 list-disc ml-4">
   <li>Go (net/http)</li>
   <li>Google ADK</li>
-  <li>Gemini 2.5 Flash</li>
+  <li>Gemini 3.5 Flash-Lite</li>
   <li>Templates HTML</li>
+  <li>OpenTelemetry + Cloud Trace</li>
   <li>Cloud Shell / GCP</li>
 </ul>
 </div>
@@ -44,20 +45,21 @@ Antes de entrar nos conceitos e ferramentas, vale deixar claro o que vamos const
   <li>Personalidade via system prompt</li>
   <li>Google Search integrado</li>
   <li>Servidor MCP externo (nano-banana)</li>
+  <li>Tracing no GCP Cloud Trace</li>
 </ul>
 </div>
 
 **Interface**
 
 ```
-┌--------------------------------------┐
-│   Gophi 🐹                                   │
-├---------------------------------------┤
+┌───────────────────────────────────┐
+│  Gophi 🐹                         │
+├───────────────────────────────────┤
 │  Gophi: Oi! Já rodou go fmt?      │
-│  Posso resolver com goroutines.│
-│                                                     │
-│  você: [____________________]   │
-└--------------------------------------┘
+│  Posso resolver com goroutines.   │
+│                                   │
+│  você: [____________________]     │
+└───────────────────────────────────┘
 ```
 
 </div>
@@ -66,7 +68,7 @@ Antes de entrar nos conceitos e ferramentas, vale deixar claro o que vamos const
 <!--
 O projeto é simples de propósito — o foco é nos conceitos, não em CSS ou infraestrutura. O main.go já está pronto com o servidor HTTP, rotas e runner. O que falta é o character.go com o agente.
 
-Contextualize: ao final do live code vamos ter um chat funcional rodando no Cloud Shell, acessível via Web Preview, com um personagem que tem personalidade, acessa o Google em tempo real e pode gerar imagens.
+Contextualize: ao final do live code vamos ter um chat funcional rodando no Cloud Shell, acessível via Web Preview, com um personagem que tem personalidade, acessa o Google em tempo real, pode gerar imagens via MCP e exporta traces para o Cloud Trace.
 
 Se alguém quiser levar para produção depois, o que muda é basicamente: trocar InMemoryService por um serviço de sessão persistente e colocar um load balancer na frente.
 -->
@@ -79,12 +81,12 @@ Se alguém quiser levar para produção depois, o que muda é basicamente: troca
 
 <div class="flex gap-4 items-start">
 <div class="step-num">1</div>
-<div class="text-sm pt-1"><strong>Criar o agente</strong> — <code>character.go</code> com <code>llmagent</code>, modelo Gemini 2.5 Flash e instrução básica</div>
+<div class="text-sm pt-1"><strong>Criar o agente</strong> — <code>character.go</code> com <code>llmagent</code>, modelo Gemini 3.5 Flash-Lite e instrução básica</div>
 </div>
 
 <div class="flex gap-4 items-start">
 <div class="step-num">2</div>
-<div class="text-sm pt-1"><strong>Dar personalidade</strong> — refinar a instrução do Gophi: goroutines, GOPATH trauma e exemplos de resposta</div>
+<div class="text-sm pt-1"><strong>Dar personalidade</strong> — refinar a instrução do Gophi: goroutines, PTSD de JavaScript e exemplos de resposta</div>
 </div>
 
 <div class="flex gap-4 items-start">

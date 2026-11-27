@@ -111,7 +111,7 @@ O ADK que vamos usar implementa exatamente esse loop. Vocês não precisam escre
 
 <div class="mb-4">
 <p class="font-bold mb-1">Model</p>
-<p class="text-sm text-slate-600">O LLM que serve como cérebro do agente <em>(ex: Gemini 2.5 Flash)</em></p>
+<p class="text-sm text-slate-600">O LLM que serve como cérebro do agente <em>(ex: Gemini 3.5 Flash-Lite)</em></p>
 </div>
 
 <div>
