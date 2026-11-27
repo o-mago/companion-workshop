@@ -3,11 +3,16 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
 	"google.golang.org/adk/agent"
 	"google.golang.org/adk/runner"
@@ -60,10 +65,14 @@ func handleChat(w http.ResponseWriter, r *http.Request) {
 	for event, err := range agentRunner.Run(r.Context(), userID, sessionID, msg, agent.RunConfig{}) {
 		if err != nil {
 			log.Printf("run error: %v", err)
-			continue
+			http.Error(w, "agent error", http.StatusInternalServerError)
+			return
 		}
-		if event.IsFinalResponse() && event.Content != nil {
+		if event != nil && event.IsFinalResponse() && event.Content != nil {
 			for _, p := range event.Content.Parts {
+				if p == nil || p.Thought {
+					continue
+				}
 				sb.WriteString(p.Text)
 			}
 		}
@@ -78,11 +87,18 @@ func newRootAgent(_ context.Context) (agent.Agent, error) {
 }
 
 func main() {
-	ctx := context.Background()
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	rootAgent, err := newRootAgent(ctx)
 	if err != nil {
-		log.Fatal("failed to create agent:", err)
+		return fmt.Errorf("failed to create agent: %w", err)
 	}
 
 	if rootAgent != nil {
@@ -95,7 +111,7 @@ func main() {
 			AutoCreateSession: true,
 		})
 		if err != nil {
-			log.Fatal("failed to create runner:", err)
+			return fmt.Errorf("failed to create runner: %w", err)
 		}
 	}
 
@@ -110,6 +126,24 @@ func main() {
 	if port == "" {
 		port = "5000"
 	}
+
+	srv := &http.Server{
+		Addr:    ":" + port,
+		Handler: mux,
+	}
+
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			log.Printf("server shutdown error: %v", err)
+		}
+	}()
+
 	log.Printf("Server listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }

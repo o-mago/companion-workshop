@@ -4,24 +4,23 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
-	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
 	"go.opentelemetry.io/otel/sdk/resource"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"google.golang.org/adk/agent"
 	"google.golang.org/adk/runner"
 	"google.golang.org/adk/session"
+	"google.golang.org/adk/telemetry"
 	"google.golang.org/genai"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/oauth"
 )
 
 var (
@@ -35,47 +34,37 @@ const (
 	sessionID = "default_session"
 )
 
-func initTracer(ctx context.Context) (func(), error) {
+func initTelemetry(ctx context.Context) (func(), error) {
 	projectID := os.Getenv("PROJECT_ID")
 	if projectID == "" {
 		return nil, errors.New("PROJECT_ID is not set")
 	}
 
-	creds, err := oauth.NewApplicationDefault(ctx, "https://www.googleapis.com/auth/cloud-platform")
-	if err != nil {
-		return nil, err
-	}
-
-	exporter, err := otlptracegrpc.New(ctx,
-		otlptracegrpc.WithEndpoint("telemetry.googleapis.com:443"),
-		otlptracegrpc.WithDialOption(grpc.WithPerRPCCredentials(creds)),
-		otlptracegrpc.WithHeaders(map[string]string{
-			"x-goog-user-project": projectID,
-		}),
-	)
-	if err != nil {
-		return nil, err
-	}
-
 	res, err := resource.New(ctx,
 		resource.WithAttributes(
 			semconv.ServiceNameKey.String(appName),
-			attribute.String("gcp.project_id", projectID),
 		),
 	)
 	if err != nil {
 		return nil, err
 	}
 
-	tp := sdktrace.NewTracerProvider(
-		sdktrace.WithBatcher(exporter),
-		sdktrace.WithResource(res),
+	providers, err := telemetry.New(ctx,
+		telemetry.WithOtelToCloud(true),
+		telemetry.WithGcpResourceProject(projectID),
+		telemetry.WithGcpQuotaProject(projectID),
+		telemetry.WithResource(res),
 	)
-	otel.SetTracerProvider(tp)
+	if err != nil {
+		return nil, err
+	}
+	providers.SetGlobalOtelProviders()
 
 	return func() {
-		if err := tp.Shutdown(context.Background()); err != nil {
-			log.Printf("failed to shutdown tracer provider: %v", err)
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := providers.Shutdown(shutdownCtx); err != nil {
+			log.Printf("failed to shutdown telemetry: %v", err)
 		}
 	}, nil
 }
@@ -114,10 +103,14 @@ func handleChat(w http.ResponseWriter, r *http.Request) {
 	for event, err := range agentRunner.Run(r.Context(), userID, sessionID, msg, agent.RunConfig{}) {
 		if err != nil {
 			log.Printf("run error: %v", err)
-			continue
+			http.Error(w, "agent error", http.StatusInternalServerError)
+			return
 		}
-		if event.IsFinalResponse() && event.Content != nil {
+		if event != nil && event.IsFinalResponse() && event.Content != nil {
 			for _, p := range event.Content.Parts {
+				if p == nil || p.Thought {
+					continue
+				}
 				sb.WriteString(p.Text)
 			}
 		}
@@ -128,9 +121,16 @@ func handleChat(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	ctx := context.Background()
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
 
-	shutdown, err := initTracer(ctx)
+func run() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	shutdown, err := initTelemetry(ctx)
 	if err != nil {
 		log.Printf("tracing disabled (no Cloud Trace credentials / PROJECT_ID): %v", err)
 		shutdown = func() {}
@@ -139,7 +139,7 @@ func main() {
 
 	rootAgent, err := newRootAgent(ctx)
 	if err != nil {
-		log.Fatal("failed to create agent:", err)
+		return fmt.Errorf("failed to create agent: %w", err)
 	}
 
 	if rootAgent != nil {
@@ -152,7 +152,7 @@ func main() {
 			AutoCreateSession: true,
 		})
 		if err != nil {
-			log.Fatal("failed to create runner:", err)
+			return fmt.Errorf("failed to create runner: %w", err)
 		}
 	}
 
@@ -167,6 +167,24 @@ func main() {
 	if port == "" {
 		port = "5000"
 	}
+
+	srv := &http.Server{
+		Addr:    ":" + port,
+		Handler: mux,
+	}
+
+	go func() {
+		<-ctx.Done()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(shutdownCtx); err != nil {
+			log.Printf("server shutdown error: %v", err)
+		}
+	}()
+
 	log.Printf("Server listening on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
