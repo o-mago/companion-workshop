@@ -127,6 +127,7 @@ func main() {
 }
 
 func run() error {
+	// Graceful shutdown on SIGINT or SIGTERM
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -173,6 +174,7 @@ func run() error {
 		Handler: mux,
 	}
 
+	// Graceful shutdown on SIGINT or SIGTERM
 	go func() {
 		<-ctx.Done()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
