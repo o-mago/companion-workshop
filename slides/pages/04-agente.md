@@ -39,9 +39,9 @@ LLM:  Não tenho acesso a dados em tempo real.
 
 ```
 User: Qual é o clima agora?
-Agent: [chama weather_tool("São Paulo")]
+Agent: [chama weather_tool("Juiz de Fora")]
 Tool:  {"temp": 24, "cond": "nublado"}
-Agent: Está 24°C e nublado em São Paulo.
+Agent: Está 24°C e nublado em Juiz de Fora.
 ```
 
 </div>

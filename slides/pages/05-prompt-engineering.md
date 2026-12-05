@@ -70,10 +70,10 @@ sequenceDiagram
     A->>L: [system prompt + mensagem + definições de tools]
     L-->>A: tool_call: google_search("Botafogo resultado essa semana")
     A->>T: google_search(...)
-    T-->>A: "Botafogo 1 x 1 São Paulo"
+    T-->>A: "Botafogo 1 x 0 PSG"
     A->>L: [contexto + resultado da tool]
-    L-->>A: "O Botafogo empatou com o São Paulo em 1 a 1!"
-    A-->>U: "O Botafogo empatou com o São Paulo em 1 a 1!"
+    L-->>A: "O Botafogo venceu o PSG por 1 a 0!"
+    A-->>U: "O Botafogo venceu o PSG por 1 a 0!"
 ```
 
 <!--
